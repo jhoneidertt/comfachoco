@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAVP - Sistema de Autogestión de Vacaciones y Permisos (Prototipo Básico)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .balance-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .balance-item {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .balance-item:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .balance-item .label {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        .balance-item .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .balance-item:hover .value {
+            color: white;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            margin-right: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .request-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .request-table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        .request-table th,
+        .request-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .request-table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .calendar-preview {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .calendar-preview h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .team-absence {
+            background: #e3f2fd;
+            padding: 8px;
+            margin: 5px 0;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-box .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .balance-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SAVP</h1>
+            <p>Sistema de Autogestión de Vacaciones y Permisos (Prototipo Básico - Nivel Junior)</p>
+        </div>
+
+        <div class="content">
+            <!-- Alert Messages -->
+            <div id="alertContainer"></div>
+
+            <!-- Main Dashboard -->
+            <div class="dashboard-grid">
+                <!-- Balance Card -->
+                <div class="card">
+                    <h2>Mi Saldo de Días</h2>
+                    <div class="balance-cards">
+                        <div class="balance-item">
+                            <div class="label">Disponibles</div>
+                            <div class="value" id="availableDays">20</div>
+                        </div>
+                        <div class="balance-item">
+                            <div class="label">Usados</div>
+                            <div class="value" id="usedDays">5</div>
+                        </div>
+                        <div class="balance-item">
+                            <div class="label">Pendientes</div>
+                            <div class="value" id="pendingDays">2</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openRequestModal()">
+                        Solicitar Nueva Ausencia
+                    </button>
+                </div>
+
+                <!-- Team Calendar Card -->
+                <div class="card">
+                    <h2>Calendario del Equipo</h2>
+                    <p style="color: #666; margin-bottom: 15px;">Ausencias aprobadas del equipo directo:</p>
+                    <div class="calendar-preview" id="teamCalendar">
+                        <div class="team-absence">
+                            <strong>Juan Pérez</strong> - Vacaciones (5-10 Nov)
+                        </div>
+                        <div class="team-absence">
+                            <strong>María García</strong> - Permiso (8 Nov)
+                        </div>
+                        <div class="team-absence">
+                            <strong>Carlos López</strong> - Licencia (12-14 Nov)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalRequests">3</div>
+                    <div class="stat-label">Solicitudes Totales</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="approvedCount">2</div>
+                    <div class="stat-label">Aprobadas</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="riskScore">15%</div>
+                    <div class="stat-label">Puntuación de Riesgo ML*</div>
+                </div>
+            </div>
+            <p style="font-size: 0.85em; color: #999; margin-top: 10px;">* Predicción de ausentismo (Random Forest)</p>
+
+            <!-- Request History -->
+            <div class="card" style="margin-top: 30px;">
+                <h2>Historial de Solicitudes</h2>
+                <table class="request-table">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Fechas</th>
+                            <th>Días</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestHistory">
+                        <tr>
+                            <td>Vacaciones</td>
+                            <td>15-19 Oct</td>
+                            <td>5</td>
+                            <td><span class="status-badge status-approved">Aprobada</span></td>
+                            <td><button class="btn btn-secondary" onclick="alert('Detalles de la solicitud')">Ver</button></td>
+                        </tr>
+                        <tr>
+                            <td>Permiso</td>
+                            <td>25 Oct</td>
+                            <td>1</td>
+                            <td><span class="status-badge status-approved">Aprobada</span></td>
+                            <td><button class="btn btn-secondary" onclick="alert('Detalles de la solicitud')">Ver</button></td>
+                        </tr>
+                        <tr>
+                            <td>Licencia</td>
+                            <td>5-6 Nov</td>
+                            <td>2</td>
+                            <td><span class="status-badge status-pending">Pendiente</span></td>
+                            <td><button class="btn btn-secondary" onclick="alert('Detalles de la solicitud')">Ver</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Request Modal -->
+        <div id="requestModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeRequestModal()">&times;</span>
+                <h2 style="margin-bottom: 20px; color: #333;">Nueva Solicitud de Ausencia</h2>
+
+                <form onsubmit="submitRequest(event)">
+                    <div class="form-group">
+                        <label for="absenceType">Tipo de Ausencia:</label>
+                        <select id="absenceType" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option value="vacation">Vacaciones</option>
+                            <option value="permission">Permiso</option>
+                            <option value="license">Licencia</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Fecha de Inicio:</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">Fecha de Fin:</label>
+                        <input type="date" id="endDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reason">Motivo (Opcional):</label>
+                        <textarea id="reason" rows="3" placeholder="Describe el motivo de tu ausencia..."></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeRequestModal()" style="flex: 1;">Cancelar</button>
+                        <button type="submit" class="btn btn-success" style="flex: 1;">Enviar Solicitud</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Nota:</strong> Este es un prototipo funcional básico (Nivel Junior) sin persistencia de datos. Las solicitudes se simulan localmente.</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">© 2025 SAVP - Sistema de Autogestión de Vacaciones y Permisos</p>
+        </div>
+    </div>
+
+    <script>
+        // Simulación de datos locales (sin base de datos)
+        let userData = {
+            name: "Juan Empleado",
+            department: "Tecnología",
+            employeeType: "Operativo",
+            availableDays: 20,
+            usedDays: 5,
+            pendingDays: 2,
+            requests: [
+                { type: "Vacaciones", startDate: "2025-10-15", endDate: "2025-10-19", days: 5, status: "approved" },
+                { type: "Permiso", startDate: "2025-10-25", endDate: "2025-10-25", days: 1, status: "approved" },
+                { type: "Licencia", startDate: "2025-11-05", endDate: "2025-11-06", days: 2, status: "pending" }
+            ]
+        };
+
+        // Modelo ML simulado: Puntuación de Riesgo de Ausentismo (Random Forest)
+        function calculateRiskScore() {
+            // Simulación simple: basada en el número de solicitudes pendientes y el historial
+            const riskFactors = {
+                pendingRequests: userData.pendingDays * 5,
+                frequencyOfRequests: (userData.requests.length * 2),
+                recentAbsences: (userData.usedDays * 1)
+            };
+            
+            const totalRisk = (riskFactors.pendingRequests + riskFactors.frequencyOfRequests + riskFactors.recentAbsences) / 3;
+            return Math.min(Math.round(totalRisk), 100); // Limitar a 100%
+        }
+
+        // Inicializar la página
+        function initializePage() {
+            updateBalanceDisplay();
+            updateRiskScore();
+            loadRequestHistory();
+        }
+
+        // Actualizar la visualización del saldo
+        function updateBalanceDisplay() {
+            document.getElementById('availableDays').textContent = userData.availableDays;
+            document.getElementById('usedDays').textContent = userData.usedDays;
+            document.getElementById('pendingDays').textContent = userData.pendingDays;
+            document.getElementById('totalRequests').textContent = userData.requests.length;
+            document.getElementById('approvedCount').textContent = userData.requests.filter(r => r.status === 'approved').length;
+        }
+
+        // Actualizar la puntuación de riesgo ML
+        function updateRiskScore() {
+            const riskScore = calculateRiskScore();
+            document.getElementById('riskScore').textContent = riskScore + '%';
+        }
+
+        // Cargar historial de solicitudes
+        function loadRequestHistory() {
+            const tbody = document.getElementById('requestHistory');
+            tbody.innerHTML = '';
+
+            userData.requests.forEach((request, index) => {
+                const row = document.createElement('tr');
+                const statusClass = request.status === 'approved' ? 'status-approved' : 
+                                   request.status === 'pending' ? 'status-pending' : 'status-rejected';
+                const statusText = request.status === 'approved' ? 'Aprobada' : 
+                                  request.status === 'pending' ? 'Pendiente' : 'Rechazada';
+
+                row.innerHTML = `
+                    <td>${request.type}</td>
+                    <td>${formatDate(request.startDate)} - ${formatDate(request.endDate)}</td>
+                    <td>${request.days}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td><button class="btn btn-secondary" onclick="viewRequestDetails(${index})">Ver</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Formatear fecha
+        function formatDate(dateString) {
+            const options = { day: '2-digit', month: 'short' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+
+        // Abrir modal de solicitud
+        function openRequestModal() {
+            document.getElementById('requestModal').style.display = 'block';
+        }
+
+        // Cerrar modal de solicitud
+        function closeRequestModal() {
+            document.getElementById('requestModal').style.display = 'none';
+            document.getElementById('requestForm').reset();
+        }
+
+        // Enviar solicitud
+        function submitRequest(event) {
+            event.preventDefault();
+
+            const absenceType = document.getElementById('absenceType').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const reason = document.getElementById('reason').value;
+
+            // Validación básica
+            if (!absenceType || !startDate || !endDate) {
+                showAlert('Por favor completa todos los campos requeridos.', 'danger');
+                return;
+            }
+
+            // Calcular días
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+
+            // Validar que hay suficientes días disponibles
+            if (days > userData.availableDays) {
+                showAlert(`No tienes suficientes días disponibles. Necesitas ${days} días pero solo tienes ${userData.availableDays}.`, 'danger');
+                return;
+            }
+
+            // Agregar solicitud (simulada)
+            const newRequest = {
+                type: absenceType.charAt(0).toUpperCase() + absenceType.slice(1),
+                startDate: startDate,
+                endDate: endDate,
+                days: days,
+                status: 'pending'
+            };
+
+            userData.requests.push(newRequest);
+            userData.pendingDays += days;
+
+            // Actualizar visualización
+            updateBalanceDisplay();
+            updateRiskScore();
+            loadRequestHistory();
+
+            // Mostrar alerta de éxito
+            showAlert(`¡Solicitud enviada exitosamente! Tu supervisor será notificado. Se han reservado ${days} días.`, 'success');
+
+            // Cerrar modal
+            closeRequestModal();
+        }
+
+        // Ver detalles de solicitud
+        function viewRequestDetails(index) {
+            const request = userData.requests[index];
+            alert(`
+Detalles de la Solicitud:
+─────────────────────
+Tipo: ${request.type}
+Fechas: ${formatDate(request.startDate)} - ${formatDate(request.endDate)}
+Días: ${request.days}
+Estado: ${request.status.toUpperCase()}
+
+Nota: Este es un prototipo básico. En la versión completa, aquí se mostrarían más detalles y opciones de edición/cancelación.
+            `);
+        }
+
+        // Mostrar alerta
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.display = 'block';
+
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alertDiv);
+
+            // Auto-ocultar después de 5 segundos
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('requestModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Inicializar al cargar la página
+        window.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
